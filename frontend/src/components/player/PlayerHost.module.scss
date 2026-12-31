@@ -22,7 +22,7 @@
 
 .mini {
   position: fixed;
-  right: var(--space-3);
+  right: calc(var(--space-3) + var(--safe-right));
   bottom: calc(var(--bottomnav-h) + var(--safe-bottom) + var(--space-3));
   display: grid;
   grid-template-columns: 7.5rem 1fr auto;

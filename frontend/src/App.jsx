@@ -64,7 +64,12 @@ function App() {
 
   if (booting) {
     return (
-      <div className="page-enter" style={{ padding: '1.5rem' }}>
+      <div
+        className="page-enter"
+        style={{
+          padding: 'calc(1.5rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left))',
+        }}
+      >
         <MediaSkeleton />
       </div>
     )

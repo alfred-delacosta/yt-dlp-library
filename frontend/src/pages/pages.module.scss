@@ -68,14 +68,18 @@
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  padding: var(--space-6);
+  padding:
+    calc(var(--space-6) + var(--safe-top))
+    calc(var(--space-6) + var(--safe-right))
+    calc(var(--space-6) + var(--safe-bottom))
+    calc(var(--space-6) + var(--safe-left));
 }
 
 .authFooter {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: var(--space-4);
+  bottom: calc(var(--space-4) + var(--safe-bottom));
   text-align: center;
   color: var(--muted);
   font-size: var(--text-xs);
@@ -143,7 +147,7 @@
 .themeCorner {
   position: fixed;
   top: calc(var(--safe-top) + var(--space-4));
-  right: var(--space-4);
+  right: calc(var(--space-4) + var(--safe-right));
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 999px;
