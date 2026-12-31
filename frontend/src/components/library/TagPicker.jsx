@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { createTag, fetchTags, setMediaTags } from '../../lib/tags';
+import { useSheetDrag, useSheetScrollLock } from '../../hooks/useSheetDrag';
+import SheetHandle from './SheetHandle';
 import styles from './TagPicker.module.scss';
 
 const CLOSE_MS = 200;
@@ -12,7 +14,10 @@ function motionMs() {
 
 export default function TagPicker({ open, item, onClose, onSaved }) {
   const ref = useRef(null);
+  const panelRef = useRef(null);
   const [closing, setClosing] = useState(false);
+  useSheetScrollLock(open);
+  const { handleProps } = useSheetDrag({ open, onClose, panelRef });
   const [tags, setTags] = useState([]);
   const [selected, setSelected] = useState(() => new Set());
   const [draft, setDraft] = useState('');
@@ -114,8 +119,8 @@ export default function TagPicker({ open, item, onClose, onSaved }) {
         if (e.target === ref.current) onClose?.();
       }}
     >
-      <div className={styles.panel}>
-        <div className={styles.handle} />
+      <div className={styles.panel} ref={panelRef}>
+        <SheetHandle handleProps={handleProps} />
         <h2 className={styles.title}>Tags for {item?.name || 'this item'}</h2>
         <form className={styles.create} onSubmit={handleCreate}>
           <input

@@ -3,6 +3,7 @@
   max-width: 100%;
   margin: auto auto 0;
   background: transparent;
+  overscroll-behavior: none;
 }
 
 .dialog::backdrop {
@@ -16,6 +17,8 @@
   padding: var(--space-3) var(--space-4) calc(var(--space-6) + var(--safe-bottom));
   box-shadow: var(--shadow);
   animation: sheet-up var(--duration) var(--ease);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
 }
 
 .closing::backdrop {
@@ -24,14 +27,6 @@
 
 .closing .panel {
   animation: sheet-down var(--duration) var(--ease) forwards;
-}
-
-.handle {
-  width: 2.5rem;
-  height: 0.28rem;
-  border-radius: 999px;
-  background: var(--border);
-  margin: 0 auto var(--space-4);
 }
 
 .title {

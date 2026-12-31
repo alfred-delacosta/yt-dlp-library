@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { useSheetDrag, useSheetScrollLock } from '../../hooks/useSheetDrag';
+import SheetHandle from './SheetHandle';
 import styles from './ActionSheet.module.scss';
 
 const CLOSE_MS = 200;
@@ -10,7 +12,10 @@ function motionMs() {
 
 export default function ActionSheet({ open, title, actions = [], onClose, confirm }) {
   const ref = useRef(null);
+  const panelRef = useRef(null);
   const cachedTitle = useRef(title);
+  useSheetScrollLock(open);
+  const { handleProps } = useSheetDrag({ open, onClose, panelRef });
   const cachedActions = useRef(actions);
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
@@ -74,8 +79,8 @@ export default function ActionSheet({ open, title, actions = [], onClose, confir
         if (e.target === ref.current) onClose?.();
       }}
     >
-      <div className={styles.panel}>
-        <div className={styles.handle} />
+      <div className={styles.panel} ref={panelRef}>
+        <SheetHandle handleProps={handleProps} />
         <h2 className={styles.title}>{confirming ? (confirm?.title || 'Are you sure?') : visibleTitle}</h2>
         {!confirming && (
           <div className={styles.list}>

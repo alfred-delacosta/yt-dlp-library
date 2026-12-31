@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronUp, Copy, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { fetchVideoSubtitles, findSubtitleMatches } from '../../lib/subtitles';
+import { useSheetDrag, useSheetScrollLock } from '../../hooks/useSheetDrag';
+import SheetHandle from './SheetHandle';
 import styles from './SubtitleViewer.module.scss';
 
 const CLOSE_MS = 200;
@@ -21,8 +23,11 @@ function scrollToMatch(textarea, text, index) {
 
 export default function SubtitleViewer({ open, item, onClose }) {
   const ref = useRef(null);
+  const panelRef = useRef(null);
   const searchRef = useRef(null);
   const textRef = useRef(null);
+  useSheetScrollLock(open);
+  const { handleProps } = useSheetDrag({ open, onClose, panelRef });
   const [closing, setClosing] = useState(false);
   const [loading, setLoading] = useState(false);
   const [text, setText] = useState('');
@@ -131,8 +136,8 @@ export default function SubtitleViewer({ open, item, onClose }) {
         if (e.target === ref.current) onClose?.();
       }}
     >
-      <div className={styles.panel}>
-        <div className={styles.handle} />
+      <div className={styles.panel} ref={panelRef}>
+        <SheetHandle handleProps={handleProps} />
         <h2 className={styles.title}>Subtitles</h2>
         <p className={styles.subtitle}>{item?.name || 'Video'}</p>
         <div className={styles.searchRow}>
