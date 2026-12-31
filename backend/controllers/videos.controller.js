@@ -80,6 +80,48 @@ export const getVideoById = async (req, res) => {
     }
 }
 
+async function readVideoSubtitleText(video) {
+    if (video?.subtitles) return video.subtitles;
+
+    const candidates = [];
+    if (video?.subtitlesFile) candidates.push(video.subtitlesFile);
+    if (video?.id && video?.name) {
+        candidates.push(path.join(__dirname, '..', 'media', 'subtitles', `${video.id}-${video.name}-subtitle.vtt`));
+        candidates.push(path.join(__dirname, '..', 'media', 'subtitles', `${video.id}-${video.name}-subtitle.txt`));
+    }
+
+    for (const filePath of candidates) {
+        try {
+            const text = await readFile(filePath, 'utf-8');
+            if (text) return text;
+        } catch {
+            // Try the next stored subtitle file.
+        }
+    }
+
+    return '';
+}
+
+export const getVideoSubtitles = async (req, res) => {
+    try {
+        const videoId = Number(req.params.id);
+        if (!Number.isInteger(videoId) || videoId < 1) {
+            return res.status(400).json({ message: 'Video id is invalid.' });
+        }
+
+        const rows = await sqlGetVideo(req.userId, videoId);
+        if (rows.length < 1) {
+            return res.status(404).json({ message: 'Video not found.' });
+        }
+
+        const subtitles = await readVideoSubtitleText(rows[0]);
+        res.json({ subtitles });
+    } catch (error) {
+        console.error(error);
+        res.status(400).json({ message: 'There was an error getting the subtitles for this video.' });
+    }
+}
+
 export const getUserVideoCount = async (req, res) => {
     try {
         const count = await getVideoCountForUser(req.userId);
