@@ -1,5 +1,36 @@
 import { pool } from "./db.pool.js"
 
+export const sqlRelatedVideosByTags = async (userId, videoId) => {
+    const [results] = await pool.execute(
+        `SELECT DISTINCT videos.*, thumbnails.id as thumbnailId, thumbnails.videoId, thumbnails.thumbnailPath
+         FROM videos
+         LEFT JOIN thumbnails ON videos.id = thumbnails.videoId
+         INNER JOIN video_tags related_tags ON related_tags.videoId = videos.id
+         WHERE videos.userId = ?
+           AND videos.id <> ?
+           AND related_tags.tagId IN (
+             SELECT tagId FROM video_tags WHERE videoId = ?
+           )
+         ORDER BY videos.downloadDate DESC
+         LIMIT 24`,
+        [userId, videoId, videoId]
+    );
+    return results;
+};
+
+export const sqlRecentVideosExcept = async (userId, videoId) => {
+    const [results] = await pool.execute(
+        `SELECT videos.*, thumbnails.id as thumbnailId, thumbnails.videoId, thumbnails.thumbnailPath
+         FROM videos
+         LEFT JOIN thumbnails ON videos.id = thumbnails.videoId
+         WHERE videos.userId = ? AND videos.id <> ?
+         ORDER BY videos.downloadDate DESC
+         LIMIT 24`,
+        [userId, videoId]
+    );
+    return results;
+};
+
 export const getAllVideosForUser = async (userId) => {
     const [ results, fields ] = await pool.execute('SELECT videos.*, thumbnails.id as thumbnailId, thumbnails.videoId, thumbnails.thumbnailPath FROM videos left join thumbnails on videos.id = thumbnails.videoId WHERE videos.userId = ?;', [userId]);
     return results;

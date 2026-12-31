@@ -1,5 +1,33 @@
 import { pool } from "./db.pool.js"
 
+export const sqlRelatedMp3sByTags = async (userId, mp3Id) => {
+    const [results] = await pool.execute(
+        `SELECT DISTINCT mp3s.*
+         FROM mp3s
+         INNER JOIN mp3_tags related_tags ON related_tags.mp3Id = mp3s.id
+         WHERE mp3s.userId = ?
+           AND mp3s.id <> ?
+           AND related_tags.tagId IN (
+             SELECT tagId FROM mp3_tags WHERE mp3Id = ?
+           )
+         ORDER BY mp3s.downloadDate DESC
+         LIMIT 24`,
+        [userId, mp3Id, mp3Id]
+    );
+    return results;
+};
+
+export const sqlRecentMp3sExcept = async (userId, mp3Id) => {
+    const [results] = await pool.execute(
+        `SELECT * FROM mp3s
+         WHERE userId = ? AND id <> ?
+         ORDER BY downloadDate DESC
+         LIMIT 24`,
+        [userId, mp3Id]
+    );
+    return results;
+};
+
 export const getAllMp3s = async () => {
     const [ results, fields ] = await pool.execute('SELECT * FROM mp3s;');
     return results;

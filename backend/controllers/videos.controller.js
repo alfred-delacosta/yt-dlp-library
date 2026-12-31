@@ -1,4 +1,7 @@
-import { sqlDeleteVideo, sqlDeleteVideoRowsOnly, sqlListVideosForDuplicateScan, getAllVideosForUser, sqlGetVideo, getVideoCountForUser, sqlUpdateVideo, sqlAddSubtitlesToVideo, sqlAddSubtitlesFileToVideo } from "../db/queries.videos.js"
+import { sqlDeleteVideo, sqlDeleteVideoRowsOnly, sqlListVideosForDuplicateScan, getAllVideosForUser, sqlGetVideo, getVideoCountForUser, sqlUpdateVideo, sqlAddSubtitlesToVideo, sqlAddSubtitlesFileToVideo, sqlRelatedVideosByTags, sqlRecentVideosExcept } from "../db/queries.videos.js"
+import { pickRelatedMedia } from "../utils/relatedMedia.js";
+import { sqlDeleteWatchProgress } from "../db/queries.watchProgress.js";
+import { sqlRemoveMediaFromPlaylists } from "../db/queries.playlists.js";
 import { attachVideoTags } from "../db/queries.tags.js";
 import { groupDuplicateVideos } from "../utils/duplicateVideos.js"
 import { sqlGetThumbnailsForVideo } from "../db/queries.thumbnails.js";
@@ -41,6 +44,27 @@ export const getVideos = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(400).json({ message: 'There was an error getting the videos for the user.' })
+    }
+}
+
+export const getRelatedVideos = async (req, res) => {
+    try {
+        const videoId = Number(req.params.id);
+        if (!Number.isInteger(videoId) || videoId < 1) {
+            return res.status(400).json({ message: "Video id is invalid." });
+        }
+        const current = await sqlGetVideo(req.userId, videoId);
+        if (current.length < 1) {
+            return res.status(404).json({ message: "Video not found." });
+        }
+        const tagged = await sqlRelatedVideosByTags(req.userId, videoId);
+        const recent = tagged.length >= 12 ? [] : await sqlRecentVideosExcept(req.userId, videoId);
+        const related = pickRelatedMedia([...tagged, ...recent], videoId, 12);
+        const withTags = await attachVideoTags(req.userId, related);
+        res.json(withTags.map((item) => ({ ...item, mediaType: "video" })));
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: "There was an error loading related videos." });
     }
 }
 
@@ -121,6 +145,12 @@ export const deleteVideoByIdAndUserId = async (req, res) => {
         const deleted = await sqlDeleteVideo(req.userId, videoId);
         if (!deleted) {
             return res.status(404).json({ message: "Video not found." });
+        }
+        try {
+            await sqlDeleteWatchProgress(req.userId, "video", videoId);
+            await sqlRemoveMediaFromPlaylists(req.userId, "video", videoId);
+        } catch (cleanupError) {
+            console.error(cleanupError);
         }
 
         const paths = [];

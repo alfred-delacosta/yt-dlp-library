@@ -2,12 +2,16 @@ import { pool } from "./db.pool.js";
 import {
   addDownloadOptionToMp3s,
   addDownloadOptionToVideos,
+  addDurationToMp3s,
+  addDurationToVideos,
   createDownloadsTable,
   createMp3TagsTable,
   createTagsTable,
   createVideoTagsTable,
 } from "./queries.initialize.db.js";
 import { createWatchProgressTable } from "./queries.watchProgress.js";
+import { createPlaylistItemsTable, createPlaylistsTable } from "./queries.playlists.js";
+import { backfillMissingDurations } from "../utils/durationBackfill.js";
 
 const MISSING_PARENT = [
   "ER_NO_SUCH_TABLE",
@@ -34,11 +38,16 @@ async function ensureMediaSchemaOnce() {
   await pool.query(createMp3TagsTable);
   await pool.query(createDownloadsTable);
   await pool.query(createWatchProgressTable);
+  await pool.query(createPlaylistsTable);
+  await pool.query(createPlaylistItemsTable);
   await ignoreDuplicate(addDownloadOptionToVideos);
   await ignoreDuplicate(addDownloadOptionToMp3s);
+  await ignoreDuplicate(addDurationToVideos);
+  await ignoreDuplicate(addDurationToMp3s);
   await pool.execute("UPDATE videos SET downloadOption = 'unknown' WHERE downloadOption IS NULL");
   await pool.execute("UPDATE mp3s SET downloadOption = 'mp3' WHERE downloadOption IS NULL");
   schemaReady = true;
+  backfillMissingDurations();
 }
 
 export function ensureMediaSchema() {

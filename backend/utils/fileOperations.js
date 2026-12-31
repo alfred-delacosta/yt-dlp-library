@@ -7,6 +7,7 @@ import { sqlAddVideo } from "../db/queries.videos.js";
 import { addThumbnailToDb } from "../db/queries.thumbnails.js";
 import { addMp3ToDb } from "../db/queries.mp3s.js";
 import { sqlAddDownload } from "../db/queries.downloads.js";
+import { saveMediaDuration } from "./durationBackfill.js";
 
 export const __filename = fileURLToPath(import.meta.url);
 
@@ -168,6 +169,7 @@ export const moveFilesFromProcessingFolder = async (req, res,videoProcessingFold
           mediaType: "video",
           mediaId: videoId,
         });
+        await saveMediaDuration("videos", videoId, video.serverPath);
         res.write("data: Video added to database!\n\n");
     }
 
@@ -184,6 +186,7 @@ export const moveFilesFromProcessingFolder = async (req, res,videoProcessingFold
           mediaType: "mp3",
           mediaId: queryResults.insertId,
         });
+        await saveMediaDuration("mp3s", queryResults.insertId, mp3.serverPath);
         res.write("data: MP3 added to database!\n\n");
     }
 

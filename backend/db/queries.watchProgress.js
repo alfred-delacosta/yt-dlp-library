@@ -43,3 +43,26 @@ export async function sqlDeleteWatchProgress(userId, mediaType, mediaId) {
     [userId, mediaType, mediaId]
   );
 }
+
+export async function sqlListWatchProgress(userId) {
+  const [rows] = await pool.execute(
+    `SELECT wp.mediaType, wp.mediaId, wp.positionSeconds, wp.durationSeconds, wp.updatedAt,
+            v.name AS videoName, v.videoPath, v.duration AS videoDuration, v.downloadDate AS videoDate,
+            t.thumbnailPath,
+            m.name AS mp3Name, m.mp3Path, m.duration AS mp3Duration, m.downloadDate AS mp3Date
+     FROM watch_progress wp
+     LEFT JOIN videos v
+       ON wp.mediaType = 'video' AND wp.mediaId = v.id AND v.userId = wp.userId
+     LEFT JOIN thumbnails t ON t.videoId = v.id
+     LEFT JOIN mp3s m
+       ON wp.mediaType = 'mp3' AND wp.mediaId = m.id AND m.userId = wp.userId
+     WHERE wp.userId = ?
+       AND (
+         (wp.mediaType = 'video' AND v.id IS NOT NULL)
+         OR (wp.mediaType = 'mp3' AND m.id IS NOT NULL)
+       )
+     ORDER BY wp.updatedAt DESC`,
+    [userId]
+  );
+  return rows;
+}

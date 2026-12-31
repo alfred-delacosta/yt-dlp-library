@@ -87,3 +87,7 @@ CREATE TABLE IF NOT EXISTS downloads (
 export const addDownloadOptionToVideos = `ALTER TABLE videos ADD COLUMN downloadOption VARCHAR(20) NULL`;
 
 export const addDownloadOptionToMp3s = `ALTER TABLE mp3s ADD COLUMN downloadOption VARCHAR(20) NULL`;
+
+export const addDurationToVideos = `ALTER TABLE videos ADD COLUMN duration DOUBLE NULL`;
+
+export const addDurationToMp3s = `ALTER TABLE mp3s ADD COLUMN duration DOUBLE NULL`;
