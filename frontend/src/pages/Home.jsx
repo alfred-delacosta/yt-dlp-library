@@ -14,6 +14,7 @@ import {
   HardDriveDownload,
   Music,
   Pencil,
+  ScrollText,
   SquareArrowOutUpRight,
   Tags,
   Trash2,
@@ -85,6 +86,7 @@ export default function Home() {
           menuItem.mediaType === 'video' && { id: 'jellyfin', label: 'Jellyfin', icon: <Film size={18} />, onClick: () => actions.jellyfin(menuItem) },
           menuItem.mediaType === 'video' && { id: 'subs', label: 'Generate subtitles', icon: <ClosedCaption size={18} />, onClick: () => actions.localSubtitles(menuItem) },
           menuItem.mediaType === 'video' && { id: 'whisper-subs', label: 'WhisperX subtitles', icon: <Book size={18} />, onClick: () => actions.whisperSubtitles(menuItem) },
+          menuItem.mediaType === 'video' && { id: 'view-subs', label: 'View Subtitles', icon: <ScrollText size={18} />, onClick: () => navigate(`/video/${menuItem.id}?subtitles=1`) },
           menuItem.mediaType === 'video' && { id: 'whisper-mp3', label: 'WhisperX convert to MP3', icon: <Music size={18} />, onClick: () => actions.whisperMp3(menuItem) },
           { id: 'delete', label: 'Delete', icon: <Trash2 size={18} />, danger: true, confirm: true },
         ].filter(Boolean) : []}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import {
   Book,
   Clock3,
@@ -8,6 +8,7 @@ import {
   HardDriveDownload,
   Music,
   Pencil,
+  ScrollText,
   SquareArrowOutUpRight,
   Tags,
   Trash2,
@@ -28,6 +29,7 @@ import styles from './pages.module.scss';
 
 export default function Library() {
   const location = useLocation();
+  const navigate = useNavigate();
   const viewType = location.pathname === '/audio' ? 'mp3' : 'video';
   const videos = useLibraryStore((s) => s.videos);
   const mp3s = useLibraryStore((s) => s.mp3s);
@@ -178,6 +180,12 @@ export default function Library() {
           label: 'WhisperX subtitles',
           icon: <Book size={18} />,
           onClick: () => actions.whisperSubtitles(menuItem),
+        },
+        menuItem.mediaType === 'video' && {
+          id: 'view-subs',
+          label: 'View Subtitles',
+          icon: <ScrollText size={18} />,
+          onClick: () => navigate(`/video/${menuItem.id}?subtitles=1`),
         },
         menuItem.mediaType === 'video' && {
           id: 'whisper-mp3',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   Book,
   Clock3,
@@ -10,6 +10,7 @@ import {
   MoreHorizontal,
   Music,
   Pencil,
+  ScrollText,
   SquareArrowOutUpRight,
   Tags,
   Theater,
@@ -19,6 +20,7 @@ import ProgressPanel from '../components/download/ProgressPanel';
 import TagChips from '../components/library/TagChips';
 import TagPicker from '../components/library/TagPicker';
 import ActionSheet from '../components/library/ActionSheet';
+import SubtitleViewer from '../components/library/SubtitleViewer';
 import RelatedRail from '../components/library/RelatedRail';
 import { fetchMp3ById, fetchVideoById } from '../lib/mediaActions';
 import { formatRelativeDate } from '../lib/media';
@@ -33,6 +35,7 @@ import styles from './ViewMedia.module.scss';
 export default function ViewMedia({ type }) {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [item, setItem] = useState(null);
   const [related, setRelated] = useState([]);
   const [error, setError] = useState(null);
@@ -41,6 +44,7 @@ export default function ViewMedia({ type }) {
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [playlists, setPlaylists] = useState([]);
   const [descOpen, setDescOpen] = useState(false);
+  const [subsOpen, setSubsOpen] = useState(false);
   const [slot, setSlot] = useState(null);
   const actions = useMediaActions();
   const updateItemTags = useLibraryStore((s) => s.updateItemTags);
@@ -53,6 +57,19 @@ export default function ViewMedia({ type }) {
     setWatchSlot(slot);
     return () => setWatchSlot(null);
   }, [slot, setWatchSlot]);
+
+  useEffect(() => {
+    if (searchParams.get('subtitles') === '1') setSubsOpen(true);
+  }, [searchParams]);
+
+  function closeSubtitles() {
+    setSubsOpen(false);
+    if (searchParams.get('subtitles') === '1') {
+      const next = new URLSearchParams(searchParams);
+      next.delete('subtitles');
+      setSearchParams(next, { replace: true });
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -159,6 +176,12 @@ export default function ViewMedia({ type }) {
       },
     },
     type === 'video' && {
+      id: 'view-subs',
+      label: 'View Subtitles',
+      icon: <ScrollText size={18} />,
+      onClick: () => setSubsOpen(true),
+    },
+    type === 'video' && {
       id: 'whisper-mp3',
       label: 'WhisperX MP3',
       icon: <Music size={18} />,
@@ -215,7 +238,6 @@ export default function ViewMedia({ type }) {
           </button>
         )}
         <ProgressPanel log={actions.log} active={actions.busy} />
-        {item.subtitles && descOpen && <div className={styles.subtitles}>{item.subtitles}</div>}
       </div>
       {!theater && (
         <RelatedRail
@@ -265,6 +287,13 @@ export default function ViewMedia({ type }) {
           updateItemTags(type, item.id, nextTags);
         }}
       />
+      {type === 'video' && (
+        <SubtitleViewer
+          open={subsOpen}
+          item={item}
+          onClose={closeSubtitles}
+        />
+      )}
     </div>
   );
 }
