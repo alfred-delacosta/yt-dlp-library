@@ -2,26 +2,23 @@
   background: #000;
   border-radius: var(--radius);
   overflow: hidden;
-  aspect-ratio: 16 / 9;
-}
-
-.video,
-.audioWrap {
   width: 100%;
-  height: 100%;
 }
 
-.video {
-  background: #000;
+.compact {
+  border-radius: var(--radius-sm);
 }
 
 .audioWrap {
   display: grid;
   place-items: center;
-  background: var(--surface-2);
-  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-4);
 }
 
-.audio {
-  width: min(100%, 36rem);
+.compactAudio {
+  padding: var(--space-2);
+  width: 100%;
 }

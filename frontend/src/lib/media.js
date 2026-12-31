@@ -31,6 +31,30 @@ export function formatDate(value) {
   }
 }
 
+export function formatRelativeDate(value) {
+  if (!value) return '';
+  const then = new Date(value).getTime();
+  if (!Number.isFinite(then)) return '';
+  const delta = Date.now() - then;
+  const minute = 60 * 1000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+  if (delta < minute) return 'Just now';
+  if (delta < hour) return `${Math.floor(delta / minute)} min ago`;
+  if (delta < day) return `${Math.floor(delta / hour)} hr ago`;
+  if (delta < 7 * day) return `${Math.floor(delta / day)} days ago`;
+  return formatDate(value);
+}
+
+export function mediaHref(item) {
+  if (!item) return '/';
+  return item.mediaType === 'mp3' ? `/mp3/${item.id}` : `/video/${item.id}`;
+}
+
+export function isWatchPath(pathname) {
+  return pathname.startsWith('/video/') || pathname.startsWith('/mp3/');
+}
+
 export function highlightText(text, query) {
   if (!text) return '';
   if (!query) return text;

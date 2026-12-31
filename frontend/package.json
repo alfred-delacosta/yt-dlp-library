@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@videojs/react": "^10.10.0",
     "axios": "^1.12.1",
     "chart.js": "^4.6.1",
     "lucide-react": "^0.544.0",

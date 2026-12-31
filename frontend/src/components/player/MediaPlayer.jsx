@@ -1,4 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
+import { isMediaSeekCapable, useMedia } from '@videojs/react';
+import '@videojs/react/video/scaffold-skin.css';
+import '@videojs/react/audio/scaffold-skin.css';
+import { VideoPlayer, ScaffoldVideoSkin, Video } from '@videojs/react/video';
+import { AudioPlayer, ScaffoldAudioSkin, Audio } from '@videojs/react/audio';
 import { mediaUrl, subtitleTrackUrl, hasSubtitles } from '../../lib/media';
 import { useAuthStore } from '../../lib/axios';
 import {
@@ -8,27 +13,25 @@ import {
   saveWatchProgressKeepalive,
   shouldResume,
 } from '../../lib/watchProgress';
+import { useProgressStore } from '../../stores/progressStore';
 import styles from './MediaPlayer.module.scss';
 
 const SAVE_INTERVAL_MS = 4000;
 
-export default function MediaPlayer({ item }) {
-  const mediaRef = useRef(null);
-  const restoredRef = useRef(false);
-  const lastSavedAtRef = useRef(0);
+function WatchProgressBinder({ item }) {
+  const media = useMedia();
   const userId = useAuthStore((s) => s.user?.id);
-
+  const reloadProgress = useProgressStore((s) => s.load);
   const isVideo = Boolean(item && (item.mediaType === 'video' || item.videoPath));
   const mediaType = isVideo ? 'video' : 'mp3';
   const mediaId = item?.id;
 
   useEffect(() => {
-    const media = mediaRef.current;
     if (!media || !userId || !mediaId) return undefined;
 
     let cancelled = false;
-    restoredRef.current = false;
-    lastSavedAtRef.current = 0;
+    let restored = false;
+    let lastSavedAt = 0;
 
     const currentPosition = () => ({
       position: media.currentTime || 0,
@@ -36,7 +39,7 @@ export default function MediaPlayer({ item }) {
     });
 
     const persist = (useKeepalive = false) => {
-      if (!restoredRef.current) return;
+      if (!restored) return;
       const { position, duration } = currentPosition();
       if (media.error && position < 1) return;
       if (useKeepalive) {
@@ -44,7 +47,7 @@ export default function MediaPlayer({ item }) {
       } else {
         saveWatchProgress(userId, mediaType, mediaId, position, duration);
       }
-      lastSavedAtRef.current = Date.now();
+      lastSavedAt = Date.now();
     };
 
     const seekIfNeeded = (progress) => {
@@ -52,7 +55,7 @@ export default function MediaPlayer({ item }) {
       if (!shouldResume(progress.position, duration)) return;
       if (Math.abs((media.currentTime || 0) - progress.position) < 0.35) return;
       try {
-        media.currentTime = progress.position;
+        if (isMediaSeekCapable(media)) media.currentTime = progress.position;
       } catch {
         /* Some browsers reject seeks before the media is fully ready. */
       }
@@ -60,11 +63,10 @@ export default function MediaPlayer({ item }) {
 
     const restore = async () => {
       const local = readLocalWatchProgress(userId, mediaType, mediaId);
-
       const applyLocal = () => {
         if (cancelled) return;
         seekIfNeeded(local);
-        restoredRef.current = true;
+        restored = true;
       };
 
       if (media.readyState >= 1) applyLocal();
@@ -75,11 +77,11 @@ export default function MediaPlayer({ item }) {
       const applyRemote = () => {
         if (cancelled) return;
         if (!media.paused && media.currentTime > 1) {
-          restoredRef.current = true;
+          restored = true;
           return;
         }
         seekIfNeeded(progress);
-        restoredRef.current = true;
+        restored = true;
       };
       if (media.readyState >= 1) applyRemote();
       else media.addEventListener('loadedmetadata', applyRemote, { once: true });
@@ -87,12 +89,18 @@ export default function MediaPlayer({ item }) {
 
     restore();
 
-    const onPause = () => persist(false);
+    const onPause = () => {
+      persist(false);
+      reloadProgress();
+    };
     const onSeeked = () => persist(false);
-    const onEnded = () => persist(false);
+    const onEnded = () => {
+      persist(false);
+      reloadProgress();
+    };
     const onTimeUpdate = () => {
       if (media.paused) return;
-      if (Date.now() - lastSavedAtRef.current < SAVE_INTERVAL_MS) return;
+      if (Date.now() - lastSavedAt < SAVE_INTERVAL_MS) return;
       persist(false);
     };
     const onPageHide = () => persist(true);
@@ -117,27 +125,42 @@ export default function MediaPlayer({ item }) {
       window.removeEventListener('pagehide', onPageHide);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [userId, mediaType, mediaId]);
+  }, [media, userId, mediaType, mediaId, reloadProgress]);
 
+  return null;
+}
+
+export default function MediaPlayer({ item, compact = false }) {
   if (!item) return null;
+  const isVideo = Boolean(item.mediaType === 'video' || item.videoPath);
   const src = mediaUrl(isVideo ? item.videoPath : item.mp3Path);
   const poster = mediaUrl(item.thumbnailPath);
 
   if (!isVideo) {
     return (
-      <div className={styles.audioWrap}>
-        <audio ref={mediaRef} className={styles.audio} controls src={src} preload="metadata" />
+      <div className={`${styles.audioWrap} ${compact ? styles.compactAudio : ''}`}>
+        <AudioPlayer>
+          <ScaffoldAudioSkin>
+            <Audio src={src} />
+          </ScaffoldAudioSkin>
+          <WatchProgressBinder item={item} />
+        </AudioPlayer>
       </div>
     );
   }
 
   return (
-    <div className={styles.wrap}>
-      <video ref={mediaRef} className={styles.video} controls preload="metadata" src={src} poster={poster || undefined}>
-        {hasSubtitles(item) && (
-          <track src={subtitleTrackUrl(item)} kind="subtitles" srcLang="en" label="English" default />
-        )}
-      </video>
+    <div className={`${styles.wrap} ${compact ? styles.compact : ''}`}>
+      <VideoPlayer poster={poster || undefined}>
+        <ScaffoldVideoSkin style={{ width: '100%', aspectRatio: '16 / 9' }}>
+          <Video src={src} playsInline>
+            {hasSubtitles(item) && (
+              <track src={subtitleTrackUrl(item)} kind="subtitles" srcLang="en" label="English" default />
+            )}
+          </Video>
+        </ScaffoldVideoSkin>
+        <WatchProgressBinder item={item} />
+      </VideoPlayer>
     </div>
   );
 }
