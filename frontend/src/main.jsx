@@ -19,7 +19,7 @@ createRoot(document.getElementById('root')).render(
       <Toaster
         position="top-center"
         containerStyle={{
-          top: 'calc(var(--topbar-h) + var(--safe-top) + var(--space-2))',
+          top: 'calc(var(--header-h) + var(--space-2))',
         }}
         toastOptions={{
           style: {

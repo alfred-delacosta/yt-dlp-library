@@ -6,8 +6,8 @@
 
 .skip {
   position: absolute;
-  left: var(--space-4);
-  top: calc(var(--safe-top) + var(--space-2));
+  left: calc(var(--space-4) + var(--safe-left));
+  top: calc(var(--header-h) + var(--space-2));
   z-index: calc(var(--z-nav) + 1);
   transform: translateY(-200%);
   background: var(--surface);
@@ -23,7 +23,11 @@
 .main {
   width: 100%;
   min-width: 0;
-  padding: calc(var(--space-4)) var(--space-4) calc(var(--bottomnav-h) + var(--safe-bottom) + var(--space-4));
+  padding:
+    calc(var(--header-h) + var(--space-4))
+    calc(var(--space-4) + var(--safe-right))
+    calc(var(--bottomnav-h) + var(--safe-bottom) + var(--space-4))
+    calc(var(--space-4) + var(--safe-left));
 }
 
 .footer {
@@ -38,11 +42,15 @@
 
 @media (min-width: 900px) {
   .main {
-    padding: var(--space-6) var(--space-6) var(--space-8) calc(var(--rail-w) + var(--space-6));
+    padding:
+      calc(var(--header-h) + var(--space-6))
+      calc(var(--space-6) + var(--safe-right))
+      var(--space-8)
+      calc(var(--rail-w) + var(--space-6) + var(--safe-left));
   }
 
   .collapsed .main {
-    padding-left: calc(var(--rail-collapsed-w) + var(--space-6));
+    padding-left: calc(var(--rail-collapsed-w) + var(--space-6) + var(--safe-left));
   }
 
   .withMini .main {
@@ -50,8 +58,8 @@
   }
 
   .theater .main {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+    padding-left: calc(var(--space-4) + var(--safe-left));
+    padding-right: calc(var(--space-4) + var(--safe-right));
     max-width: none;
   }
 }
