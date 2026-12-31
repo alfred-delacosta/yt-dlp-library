@@ -11,6 +11,7 @@ import videosRoutes from './routes/videos.route.js';
 import mp3Routes from './routes/mp3s.route.js';
 import tagsRoutes from './routes/tags.route.js';
 import statsRoutes from './routes/stats.route.js';
+import watchProgressRoutes from './routes/watchProgress.route.js';
 import cookieParser from 'cookie-parser';
 import { requireMediaAccess } from './middleware/media.middleware.js';
 import { ensureAuthSchema } from './db/refreshTokenStore.js';
@@ -52,6 +53,7 @@ app.use("/api/videos", videosRoutes);
 app.use("/api/mp3s", mp3Routes);
 app.use("/api/tags", tagsRoutes);
 app.use("/api/stats", statsRoutes);
+app.use("/api/watch-progress", watchProgressRoutes);
 
 //#endregion
 

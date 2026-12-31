@@ -7,6 +7,7 @@ import {
   createTagsTable,
   createVideoTagsTable,
 } from "./queries.initialize.db.js";
+import { createWatchProgressTable } from "./queries.watchProgress.js";
 
 const MISSING_PARENT = [
   "ER_NO_SUCH_TABLE",
@@ -32,6 +33,7 @@ async function ensureMediaSchemaOnce() {
   await pool.query(createVideoTagsTable);
   await pool.query(createMp3TagsTable);
   await pool.query(createDownloadsTable);
+  await pool.query(createWatchProgressTable);
   await ignoreDuplicate(addDownloadOptionToVideos);
   await ignoreDuplicate(addDownloadOptionToMp3s);
   await pool.execute("UPDATE videos SET downloadOption = 'unknown' WHERE downloadOption IS NULL");
