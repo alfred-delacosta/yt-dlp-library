@@ -120,7 +120,7 @@
 
 .compact {
   display: grid;
-  grid-template-columns: 10.5rem 1fr;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
   gap: var(--space-3);
   align-items: start;
 }
@@ -130,6 +130,7 @@
 }
 
 .meta {
+  min-width: 0;
   padding: 0 var(--space-1);
 }
 
@@ -141,6 +142,8 @@
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .sub {

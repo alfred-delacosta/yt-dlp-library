@@ -1,6 +1,8 @@
 .watch {
   display: grid;
   gap: var(--space-5);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .primary {
@@ -8,6 +10,7 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
+  max-width: 100%;
 }
 
 .playerSlot {
@@ -22,6 +25,9 @@
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.03em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .metaRow {

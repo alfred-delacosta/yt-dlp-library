@@ -39,6 +39,8 @@
   font-weight: 700;
   margin-bottom: var(--space-3);
   padding-right: 2rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .list {
