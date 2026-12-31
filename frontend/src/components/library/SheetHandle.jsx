@@ -4,9 +4,7 @@ export default function SheetHandle({ handleProps }) {
   return (
     <div
       className={styles.hit}
-      role="button"
-      tabIndex={0}
-      aria-label="Swipe down to close"
+      aria-hidden="true"
       {...handleProps}
     >
       <span className={styles.bar} />
