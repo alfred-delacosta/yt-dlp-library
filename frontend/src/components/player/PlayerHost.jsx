@@ -30,10 +30,31 @@ function useSlotRect(slot, enabled) {
     observer.observe(slot);
     window.addEventListener('scroll', update, true);
     window.addEventListener('resize', update);
+
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', update);
+    viewport?.addEventListener('scroll', update);
+
+    // The watch page fades in with a transform, which ResizeObserver does not see.
+    const animated = slot.closest('.page-enter');
+    animated?.addEventListener('animationend', update);
+
+    let frame = 0;
+    const started = performance.now();
+    const followEnter = (now) => {
+      update();
+      if (now - started < 400) frame = requestAnimationFrame(followEnter);
+    };
+    frame = requestAnimationFrame(followEnter);
+
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
+      viewport?.removeEventListener('resize', update);
+      viewport?.removeEventListener('scroll', update);
+      animated?.removeEventListener('animationend', update);
+      cancelAnimationFrame(frame);
     };
   }, [slot, enabled]);
 

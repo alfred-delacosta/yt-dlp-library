@@ -13,6 +13,8 @@
 
 .docked {
   position: fixed;
+  overflow: hidden;
+  border-radius: var(--radius);
 }
 
 .docked .media {
