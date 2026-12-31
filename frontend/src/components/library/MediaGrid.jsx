@@ -3,7 +3,7 @@ import { useInfiniteMedia } from '../../hooks/useInfiniteMedia';
 import MediaCard from './MediaCard';
 import styles from './MediaGrid.module.scss';
 
-export default function MediaGrid({ items, query, hasMore, loadMore, loading, onOpen, onMenu, animateEnter = true }) {
+export default function MediaGrid({ items, query, hasMore, loadMore, loading, onOpen, onMenu, animateEnter = true, compact = false }) {
   const sentinelRef = useInfiniteMedia(hasMore, loadMore, loading);
   const empty = !loading && items.length === 0;
 
@@ -17,9 +17,10 @@ export default function MediaGrid({ items, query, hasMore, loadMore, loading, on
         onMenu={onMenu}
         index={index}
         animateEnter={animateEnter}
+        compact={compact}
       />
     )),
-    [items, query, onOpen, onMenu, animateEnter]
+    [items, query, onOpen, onMenu, animateEnter, compact]
   );
 
   if (empty) {

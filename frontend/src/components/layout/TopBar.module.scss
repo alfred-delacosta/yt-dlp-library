@@ -6,11 +6,18 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--topbar-h);
+  min-height: calc(var(--topbar-h) + var(--safe-top));
   padding: var(--safe-top) var(--space-4) 0;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+}
+
+.left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .logo {
@@ -40,6 +47,9 @@
 
 .search {
   min-width: 0;
+  max-width: 42rem;
+  width: 100%;
+  justify-self: center;
 }
 
 .actions {
@@ -67,8 +77,8 @@
   transform: scale(0.96);
 }
 
-@media (min-width: 900px) {
-  .bar {
-    padding-left: calc(var(--rail-w) + var(--space-4));
+@media (max-width: 899px) {
+  .bar .iconBtn[aria-label="Toggle guide"] {
+    display: none;
   }
 }

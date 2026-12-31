@@ -24,6 +24,12 @@
   max-width: 52rem;
 }
 
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
 .playerMeta {
   display: flex;
   flex-direction: column;
@@ -63,6 +69,16 @@
   display: grid;
   place-items: center;
   padding: var(--space-6);
+}
+
+.authFooter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--space-4);
+  text-align: center;
+  color: var(--muted);
+  font-size: var(--text-xs);
 }
 
 .authCard {

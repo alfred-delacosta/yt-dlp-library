@@ -14,8 +14,10 @@ export default function SearchField() {
   const location = useLocation();
 
   function goToLibrary() {
-    const path = useLibraryStore.getState().type === 'mp3' ? '/audio' : '/';
-    if (location.pathname !== '/' && location.pathname !== '/audio') navigate(path);
+    const audio = location.pathname === '/audio' || location.pathname.startsWith('/mp3/');
+    useLibraryStore.getState().setType(audio ? 'mp3' : 'video');
+    const path = audio ? '/audio' : '/videos';
+    if (location.pathname !== path) navigate(path);
   }
 
   function handleChange(e) {

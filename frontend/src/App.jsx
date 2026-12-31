@@ -7,6 +7,7 @@ import MediaSkeleton from './components/library/MediaSkeleton'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 
+const Home = lazy(() => import('./pages/Home'))
 const Library = lazy(() => import('./pages/Library'))
 const Download = lazy(() => import('./pages/Download'))
 const Tags = lazy(() => import('./pages/Tags'))
@@ -16,6 +17,10 @@ const ViewMedia = lazy(() => import('./pages/ViewMedia'))
 const EditVideo = lazy(() => import('./pages/EditVideo'))
 const Legacy = lazy(() => import('./pages/Legacy'))
 const Duplicates = lazy(() => import('./pages/Duplicates'))
+const History = lazy(() => import('./pages/History'))
+const WatchLater = lazy(() => import('./pages/WatchLater'))
+const Playlists = lazy(() => import('./pages/Playlists'))
+const PlaylistDetail = lazy(() => import('./pages/PlaylistDetail'))
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, accessToken } = useAuthStore()
@@ -91,8 +96,13 @@ function App() {
             </ProtectedRoute>
           )}
         >
-          <Route path="/" element={<Library />} />
+          <Route path="/" element={<Home />} />
+          <Route path="/videos" element={<Library />} />
           <Route path="/audio" element={<Library />} />
+          <Route path="/history" element={<History />} />
+          <Route path="/watch-later" element={<WatchLater />} />
+          <Route path="/playlists" element={<Playlists />} />
+          <Route path="/playlists/:id" element={<PlaylistDetail />} />
           <Route path="/download" element={<Download />} />
           <Route path="/tags" element={<Tags />} />
           <Route path="/dashboard" element={<Dashboard />} />

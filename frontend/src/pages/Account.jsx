@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Download, Moon, Sun } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { useAuthStore, api } from '../lib/axios';
+import { usePlayerStore } from '../stores/playerStore';
 import { useTheme } from '../hooks/useTheme';
 import styles from './pages.module.scss';
 
@@ -74,6 +75,7 @@ export default function Account() {
   }
 
   async function handleLogout() {
+    usePlayerStore.getState().close();
     await logout();
     toast.success('Logged out');
     navigate('/login');

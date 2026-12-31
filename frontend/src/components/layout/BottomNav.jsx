@@ -2,7 +2,8 @@ import { createElement, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Ellipsis } from 'lucide-react';
 import ActionSheet from '../library/ActionSheet';
-import NavLinks, { pathMatchesItem, splitMobileNavItems, useNavItems } from './NavLinks';
+import NavLinks from './NavLinks';
+import { pathMatchesItem, splitMobileNavItems, useNavItems } from './navItems';
 import styles from './BottomNav.module.scss';
 
 export default function BottomNav() {
@@ -32,9 +33,6 @@ export default function BottomNav() {
             <span className={styles.label}>More</span>
           </button>
         )}
-      </nav>
-      <nav className={styles.rail} aria-label="Primary">
-        <NavLinks variant="rail" items={items} />
       </nav>
       <ActionSheet
         open={moreOpen}

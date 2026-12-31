@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import {
   Book,
+  Clock3,
   ClosedCaption,
   Film,
   HardDriveDownload,
@@ -11,6 +12,8 @@ import {
   Tags,
   Trash2,
 } from 'lucide-react';
+import toast from 'react-hot-toast';
+import { addWatchLater } from '../lib/playlists';
 import MediaGrid from '../components/library/MediaGrid';
 import MediaSkeleton from '../components/library/MediaSkeleton';
 import ActionSheet from '../components/library/ActionSheet';
@@ -142,6 +145,15 @@ export default function Library() {
           label: 'Original link',
           icon: <SquareArrowOutUpRight size={18} />,
           onClick: () => window.open(menuItem.link, '_blank'),
+        },
+        {
+          id: 'later',
+          label: 'Save to Watch later',
+          icon: <Clock3 size={18} />,
+          onClick: async () => {
+            await addWatchLater(menuItem.mediaType, menuItem.id);
+            toast.success('Saved to Watch later');
+          },
         },
         {
           id: 'tags',

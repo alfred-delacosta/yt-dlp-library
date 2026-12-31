@@ -24,10 +24,10 @@ export const useLibraryStore = create((set, get) => ({
   scrollPosition: 0,
   error: null,
 
-  loadLibrary: async (type, { force = false } = {}) => {
+  loadLibrary: async (type, { force = false, keepType = false } = {}) => {
     const view = type || get().type || 'video';
     const audio = isAudioType(view);
-    set({ type: audio ? 'mp3' : 'video' });
+    if (!keepType) set({ type: audio ? 'mp3' : 'video' });
 
     if (get().query.trim()) {
       set({ loading: false });

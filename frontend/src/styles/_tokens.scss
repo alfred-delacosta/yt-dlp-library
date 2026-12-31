@@ -37,11 +37,14 @@
   --text-xl: 1.375rem;
   --text-2xl: 1.75rem;
   --z-nav: 40;
+  --z-mini: 50;
   --z-sheet: 60;
   --z-toast: 80;
   --topbar-h: 3.5rem;
   --bottomnav-h: 4rem;
-  --rail-w: 5.5rem;
+  --rail-w: 14.5rem;
+  --rail-collapsed-w: 4.5rem;
+  --mini-h: 4.75rem;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-top: env(safe-area-inset-top, 0px);
 }

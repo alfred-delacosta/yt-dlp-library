@@ -92,15 +92,41 @@
 
 .duration {
   position: absolute;
-  bottom: 0.35rem;
+  bottom: 0.45rem;
   right: 0.35rem;
   background: rgba(0, 0, 0, 0.75);
   color: #fff;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  padding: 0.05rem 0.35rem;
+  padding: 0.12rem 0.35rem;
   border-radius: 4px;
   line-height: 1;
+}
+
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0.22rem;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.progressFill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.compact {
+  display: grid;
+  grid-template-columns: 10.5rem 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.compact .thumbWrap {
+  border-radius: var(--radius-sm);
 }
 
 .meta {

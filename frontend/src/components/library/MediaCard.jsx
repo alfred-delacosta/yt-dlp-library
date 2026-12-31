@@ -1,18 +1,24 @@
 import { useState } from 'react';
 import { MoreVertical, Music } from 'lucide-react';
-import { highlightText, mediaUrl, formatDuration } from '../../lib/media';
+import { highlightText, mediaUrl, formatDuration, formatRelativeDate } from '../../lib/media';
+import { useProgressStore } from '../../stores/progressStore';
 import TagChips from './TagChips';
 import styles from './MediaCard.module.scss';
 
-export default function MediaCard({ item, query, onOpen, onMenu, index = 0, animateEnter = true }) {
+export default function MediaCard({ item, query, onOpen, onMenu, index = 0, animateEnter = true, compact = false }) {
   const isVideo = item.mediaType === 'video';
   const thumb = isVideo ? mediaUrl(item.thumbnailPath) : '';
   const highlighted = highlightText(item.name, query);
   const [loaded, setLoaded] = useState(false);
+  const progress = useProgressStore((s) => s.byKey[`${item.mediaType}:${item.id}`]);
+  const duration = item.duration || progress?.duration || progress?.progressDuration;
+  const ratio = duration && progress?.position
+    ? Math.min(100, Math.max(0, (progress.position / duration) * 100))
+    : 0;
 
   return (
     <article
-      className={`${styles.card} ${animateEnter ? 'rise-in' : ''}`}
+      className={`${styles.card} ${compact ? styles.compact : ''} ${animateEnter ? 'rise-in' : ''}`}
       style={{ '--i': index < 12 ? index : 0 }}
     >
       <div className={styles.thumbWrap}>
@@ -31,6 +37,7 @@ export default function MediaCard({ item, query, onOpen, onMenu, index = 0, anim
             </div>
           )}
         </button>
+        {onMenu && (
           <button
             type="button"
             className={styles.more}
@@ -39,10 +46,16 @@ export default function MediaCard({ item, query, onOpen, onMenu, index = 0, anim
           >
             <MoreVertical size={16} />
           </button>
-          {item.duration && (
-            <span className={styles.duration}>{formatDuration(item.duration)}</span>
-          )}
-        </div>
+        )}
+        {duration ? (
+          <span className={styles.duration}>{formatDuration(duration)}</span>
+        ) : null}
+        {ratio > 0 && (
+          <span className={styles.progress} aria-hidden="true">
+            <span className={styles.progressFill} style={{ width: `${ratio}%` }} />
+          </span>
+        )}
+      </div>
       <button type="button" className={styles.meta} onClick={() => onOpen(item)}>
         <div className={styles.title}>
           {typeof highlighted === 'string' ? highlighted : (
@@ -53,8 +66,11 @@ export default function MediaCard({ item, query, onOpen, onMenu, index = 0, anim
             </>
           )}
         </div>
-        <div className={styles.sub}>{isVideo ? 'Video' : 'Audio'}</div>
-        <TagChips tags={item.tags} max={2} />
+        <div className={styles.sub}>
+          {isVideo ? 'Video' : 'Audio'}
+          {item.downloadDate ? ` · ${formatRelativeDate(item.downloadDate)}` : ''}
+        </div>
+        {!compact && <TagChips tags={item.tags} max={2} />}
       </button>
     </article>
   );

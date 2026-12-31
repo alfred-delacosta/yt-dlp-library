@@ -21,6 +21,7 @@ axios.defaults.withCredentials = true;
 export const api = axios.create({
   baseURL: API_URL,
   withCredentials: true,
+  timeout: 15000,
 });
 
 export const serverUrl = API_URL.split('/api')[0];
@@ -28,7 +29,7 @@ export const serverUrl = API_URL.split('/api')[0];
 let refreshTask = null;
 
 async function performRefresh() {
-  const response = await axios.post(`${API_URL}/auth/refresh`, null, { withCredentials: true });
+  const response = await axios.post(`${API_URL}/auth/refresh`, null, { withCredentials: true, timeout: 8000 });
   return response.data;
 }
 

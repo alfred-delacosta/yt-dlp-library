@@ -1,0 +1,26 @@
+.guide {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .guide {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--safe-top));
+    left: 0;
+    bottom: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    flex-direction: column;
+    width: var(--rail-w);
+    padding: var(--space-3) var(--space-2) var(--space-4);
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    gap: 0.15rem;
+    overflow: auto;
+  }
+
+  .collapsed {
+    width: var(--rail-collapsed-w);
+    align-items: stretch;
+  }
+}

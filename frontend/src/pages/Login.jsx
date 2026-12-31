@@ -69,6 +69,9 @@ export default function Login() {
           No account? <Link to="/signup">Sign up</Link>
         </p>
       </div>
+      <p className={styles.authFooter}>
+        Copyright (c) {new Date().getFullYear()} Advanced Software and AI Solutions LLC
+      </p>
     </div>
   );
 }
