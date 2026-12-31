@@ -3,9 +3,11 @@
   border-radius: var(--radius);
   overflow: hidden;
   width: 100%;
+  height: 100%;
 }
 
 .compact {
+  height: auto;
   border-radius: var(--radius-sm);
 }
 

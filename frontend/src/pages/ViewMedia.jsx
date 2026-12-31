@@ -176,7 +176,10 @@ export default function ViewMedia({ type }) {
   return (
     <div className={`${styles.watch} ${theater ? styles.theater : ''} page-enter`}>
       <div className={styles.primary}>
-        <div className={styles.playerSlot} ref={setSlot} />
+        <div
+          className={`${styles.playerSlot} ${type === 'video' ? styles.videoSlot : ''}`}
+          ref={setSlot}
+        />
         <h1 className={styles.title}>{item.name}</h1>
         <div className={styles.metaRow}>
           <span>{formatRelativeDate(item.downloadDate)}</span>

@@ -152,7 +152,9 @@ export default function MediaPlayer({ item, compact = false }) {
   return (
     <div className={`${styles.wrap} ${compact ? styles.compact : ''}`}>
       <VideoPlayer poster={poster || undefined}>
-        <ScaffoldVideoSkin style={{ width: '100%', aspectRatio: '16 / 9' }}>
+        <ScaffoldVideoSkin
+          style={compact ? { width: '100%', aspectRatio: '16 / 9' } : { width: '100%', height: '100%' }}
+        >
           <Video src={src} playsInline>
             {hasSubtitles(item) && (
               <track src={subtitleTrackUrl(item)} kind="subtitles" srcLang="en" label="English" default />

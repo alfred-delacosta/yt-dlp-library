@@ -21,7 +21,13 @@
   overflow: hidden;
 }
 
+.videoSlot {
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+}
+
 .title {
+  margin-top: var(--space-3);
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.03em;
