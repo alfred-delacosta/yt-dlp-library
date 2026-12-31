@@ -1,0 +1,29 @@
+.hit {
+  display: grid;
+  place-items: center;
+  width: calc(100% + 2 * var(--space-4));
+  min-height: 2.75rem;
+  margin: calc(var(--space-3) * -1) calc(var(--space-4) * -1) 0;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.hit:active {
+  cursor: grabbing;
+}
+
+.bar {
+  width: 2.75rem;
+  height: 0.32rem;
+  border-radius: 999px;
+  background: var(--border);
+  pointer-events: none;
+}
+
+@media (min-width: 700px) {
+  .hit {
+    cursor: default;
+  }
+}
