@@ -26,10 +26,17 @@ body {
 }
 
 img,
-video,
-svg {
+video {
   display: block;
   max-width: 100%;
+}
+
+svg {
+  max-width: 100%;
+}
+
+svg:not(:where(.media-skin) svg) {
+  display: block;
 }
 
 button,
