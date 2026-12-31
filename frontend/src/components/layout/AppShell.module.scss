@@ -5,11 +5,11 @@
 }
 
 .skip {
-  position: absolute;
+  position: fixed;
   left: calc(var(--space-4) + var(--safe-left));
-  top: calc(var(--header-h) + var(--space-2));
+  top: 0;
   z-index: calc(var(--z-nav) + 1);
-  transform: translateY(-200%);
+  transform: translateY(-100%);
   background: var(--surface);
   color: var(--text);
   padding: var(--space-2) var(--space-3);
@@ -17,6 +17,7 @@
 }
 
 .skip:focus {
+  top: calc(var(--header-h) + var(--space-2));
   transform: none;
 }
 
